@@ -2,9 +2,9 @@ name: Build GTK3 Client
 
 on:
   push:
-    branches: [gtk3, master]
+    branches: [gtk3, master, macos-client-gtkv3]
   pull_request:
-    branches: [gtk3, master]
+    branches: [gtk3, master, macos-client-gtkv3]
 
 jobs:
   build-linux:
@@ -115,4 +115,48 @@ jobs:
         with:
           name: crossfire-client-gtk3-windows
           path: build/gtk-v2/src/crossfire-client-gtk3.exe
+          if-no-files-found: error
+
+  build-macos:
+    name: macOS (MacPorts/Quartz)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install MacPorts
+        uses: melusina-org/action-macports@v1
+
+      - name: Install dependencies (+quartz)
+        run: |
+          sudo port -N install glib2 +quartz
+          sudo port -N install libepoxy +quartz
+          sudo port -N install gtk3 +quartz
+          sudo port -N install cmake ninja pkgconfig vala libpng SDL2 SDL2_mixer curl dylibbundler
+
+      - name: Configure
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLUA=OFF \
+            -DSOUND=ON \
+            -DMETASERVER2=ON
+
+      - name: Build
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          cmake --build build --parallel
+
+      - name: Package Crossfire.app and .dmg
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          macos/build-dmg.sh build
+
+      - name: Upload .dmg
+        uses: actions/upload-artifact@v7
+        with:
+          name: crossfire-client-gtk3-macos
+          path: build/Crossfire-GTK3-Client-*-macOS.dmg
           if-no-files-found: error
