@@ -218,6 +218,12 @@ cmake --build . --config Release
 See **[BUILDING-WINDOWS.md](BUILDING-WINDOWS.md)** for the full Windows build
 and packaging workflow using MSYS2/UCRT64 and NSIS.
 
+### macOS app bundle and DMG
+
+See **[BUILDING-MACOS.md](BUILDING-MACOS.md)** for the MacPorts (Quartz)
+dependency setup and the `macos/build-dmg.sh` packaging workflow that produces
+a self-contained `Crossfire.app` and `.dmg`.
+
 ---
 
 ## License and compliance

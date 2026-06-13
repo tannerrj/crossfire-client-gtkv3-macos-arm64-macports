@@ -11,6 +11,46 @@ macos-client-gtkv3 session
 
 ---
 
+1.75.3-gtk3-macos-1
+===================
+2026-06-12
+
+**macOS Packaging (MacPorts + Quartz)**
+
+This release adds a self-contained Crossfire.app/.dmg build for macOS.
+
+- Documented MacPorts dependency setup using the +quartz variant of glib2,
+  libepoxy, and gtk3, removing the XQuartz/X11 runtime dependency
+- New macos/build-dmg.sh: stages Crossfire.app, bundles all dylib
+  dependencies via dylibbundler, copies and re-caches GdkPixbuf loaders and
+  GTK input modules, and produces a .dmg via hdiutil
+- New macos/Info.plist.in: bundle identifier, version, and icon metadata
+- keys.c: <gdk/gdkx.h> (NoSymbol macro) now guarded by
+  defined(GDK_WINDOWING_X11), with NoSymbol defined directly for Quartz/macOS
+  and Windows, fixing the build under GTK3 +quartz
+- main.h/main.c: cf_datadir_abs runtime data directory (previously
+  Windows-only via GetModuleFileName) extended to macOS via
+  _NSGetExecutablePath(); new get_default_ui_path()/get_dialog_filename()
+  helpers fix "Failed to open file .../ui/dialogs.ui" when running from a
+  relocated app bundle
+- config.c: init_theme() builds the default theme CSS path from
+  CF_DATADIR_RT via g_build_filename() on macOS/Windows
+- cfsndserv.c: cf_snd_init() sets $CF_SOUND_DIR from cf_datadir_abs at
+  runtime instead of the compile-time CF_SOUND_DIR macro, fixing
+  "Could not read .../sounds/sounds.conf"
+- macos/build-dmg.sh: ships an empty Contents/Resources/lib/gio/modules
+  directory and sets GIO_MODULE_DIR in the launcher script, avoiding a
+  duplicate GObject type system (GNotificationCenterDelegate /
+  GDK_IS_PIXBUF assertion failures) caused by GIO loading MacPorts modules
+- New BUILDING-MACOS.md documenting the full build, packaging, Gatekeeper
+  quarantine removal, and troubleshooting workflow; README.md, AGENTS.md,
+  BRANCH_SUMMARY.md, and DEVELOPMENT.md updated with macOS notes
+- All changes are guarded by #if defined(_WIN32) || defined(__APPLE__) (or
+  defined(GDK_WINDOWING_X11) in keys.c) and do not affect Linux or Windows
+  builds
+
+---
+
 Snapshot gc695fc8
 ==================
 2026-06-08

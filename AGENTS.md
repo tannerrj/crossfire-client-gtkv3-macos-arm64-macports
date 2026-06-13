@@ -45,8 +45,10 @@ while remaining buildable on Linux and macOS.
 |   +-- 32x32.png
 |   `-- 48x48.png
 +-- sounds/                  Sound effects
++-- macos/                   macOS .app/.dmg packaging (build-dmg.sh, Info.plist.in)
 +-- CMakeLists.txt           Root cmake
 +-- BUILDING-WINDOWS.md      Windows installer build guide
++-- BUILDING-MACOS.md        macOS MacPorts/Quartz build and packaging guide
 `-- AGENTS.md                This file
 ```
 
@@ -146,10 +148,21 @@ and return immediately.
 
 `CF_DATADIR` is a compile-time constant that expands to a relative path
 (`./share/crossfire-client`). On Windows this is invalid at runtime when the
-client is launched from a shortcut. Always use `CF_DATADIR_RT` instead, which
-expands to the runtime absolute data path on Windows and `CF_DATADIR` on other
-platforms. `CF_DATADIR_RT` is defined in `main.h` and populated at startup in
-`main.c`.
+client is launched from a shortcut, and on macOS it is invalid once the
+binary is moved into `Crossfire.app/Contents/Resources/share/crossfire-client`.
+Always use `CF_DATADIR_RT` instead, which expands to the runtime absolute data
+path on Windows/macOS and `CF_DATADIR` on Linux. `CF_DATADIR_RT` is defined in
+`main.h` and populated at startup in `main.c` (`cf_datadir_abs`, via
+`GetModuleFileName` on Windows and `_NSGetExecutablePath` on macOS).
+
+On macOS/Windows, `cf_datadir_abs` is a `char[]` variable, not a string
+literal, so it cannot be concatenated with a literal suffix at compile time
+(`cf_datadir_abs "/ui/foo.ui"` is not valid C). Where a path needs to be built
+from `CF_DATADIR_RT` plus a suffix, either use `g_build_filename()` (as
+`config.c`/`cfsndserv.c` do for the theme and sound directories), or add a
+runtime helper function returning the composed path (as `main.h`/`main.c` do
+for `DEFAULT_UI`/`DIALOG_FILENAME` via `get_default_ui_path()`/
+`get_dialog_filename()`).
 
 ### GtkFileChooser on Windows
 
@@ -225,6 +238,17 @@ Linux:    ~/.config/crossfire/client.ini
 The `[GTKv2]` section stores `theme` and `window_layout` as absolute paths on
 Windows. If these paths become stale (for example after reinstalling to a
 different directory), delete the relevant lines and restart the client.
+
+---
+
+## macOS packaging
+
+See `BUILDING-MACOS.md` for the MacPorts dependency setup (`+quartz` variant
+of `glib2`/`libepoxy`/`gtk3`, avoiding the XQuartz/X11 runtime dependency) and
+the `macos/build-dmg.sh` script that produces `Crossfire.app` and a `.dmg`.
+`#if defined(_WIN32) || defined(__APPLE__)` guards in `main.h`, `main.c`,
+`config.c`, and `cfsndserv.c` cover the macOS runtime-data-path and GTK
+backend differences; see `BUILDING-MACOS.md` for details on each.
 
 ---
 

@@ -158,6 +158,35 @@ install - as a genuine error.
 
 ---
 
+## macOS Build and Packaging
+
+A self-contained `Crossfire.app`/`.dmg` for macOS, built with MacPorts:
+
+- **Quartz GTK stack** - `glib2`, `libepoxy`, and `gtk3` are built with the
+  `+quartz` MacPorts variant so GDK uses macOS's native windowing system
+  instead of X11, removing the XQuartz runtime dependency.
+- **`keys.c`** - `<gdk/gdkx.h>` (used only for the `NoSymbol` macro) is now
+  guarded by `#if defined(GDK_WINDOWING_X11)`, with `NoSymbol` defined
+  directly for the Quartz/macOS and Windows cases.
+- **Runtime data directory** (`main.h`, `main.c`, `config.c`, `cfsndserv.c`) -
+  `cf_datadir_abs` is populated from `_NSGetExecutablePath()` on macOS (mirrors
+  the existing Windows `GetModuleFileName` logic), and `DEFAULT_UI`,
+  `DIALOG_FILENAME`, the default theme CSS path, and `$CF_SOUND_DIR` are all
+  built from it at runtime via new helper functions / `g_build_filename()`
+  instead of the compile-time `CF_DATADIR`/`CF_SOUND_DIR` macros.
+- **`macos/build-dmg.sh`** (new) - stages a `Crossfire.app` bundle, bundles all
+  dylib dependencies with `dylibbundler`, copies and re-caches GdkPixbuf
+  loaders and GTK input modules, ships an empty `Contents/Resources/lib/gio/modules`
+  directory plus a `GIO_MODULE_DIR` override in the launcher script (avoids a
+  duplicate GObject type system from MacPorts' GIO modules), and produces a
+  `.dmg` via `hdiutil`.
+- **`macos/Info.plist.in`** (new) - bundle identifier, version, and icon
+  metadata for `Crossfire.app`.
+
+Full details in `BUILDING-MACOS.md`.
+
+---
+
 ## Developer Tooling and Documentation
 
 - **`AGENTS.md`** - contributor and AI agent guide: source tree layout, build

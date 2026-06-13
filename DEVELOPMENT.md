@@ -265,6 +265,62 @@ The `CONFIG_FASTTCP` ("Fast TCP") preference was blocked by `#ifndef WIN32` guar
 
 ---
 
+## macOS Build and Packaging (fork only)
+
+A `macos-client-gtkv3` branch adds a MacPorts-based build (Quartz GTK
+variant, no XQuartz dependency) and a `macos/build-dmg.sh` script that
+packages a self-contained `Crossfire.app`/`.dmg`. See `BUILDING-MACOS.md` for
+the full workflow.
+
+### `CF_DATADIR_RT` extended to macOS (`main.h`, `main.c`, `config.c`, `cfsndserv.c`)
+
+The existing Windows-only `CF_DATADIR_RT` / `cf_datadir_abs` mechanism
+(populated via `GetModuleFileName`) is extended to macOS via
+`_NSGetExecutablePath()`, under `#if defined(_WIN32) || defined(__APPLE__)`.
+
+Because `cf_datadir_abs` is a `char[]` (not a string literal), macros that
+previously concatenated `CF_DATADIR "/ui/foo.ui"` at compile time cannot do
+the same with `CF_DATADIR_RT` on macOS/Windows. `main.h`/`main.c` add runtime
+helper functions `get_default_ui_path()` and `get_dialog_filename()`, and
+`DEFAULT_UI`/`DIALOG_FILENAME` become function-call macros on these platforms.
+`config.c`'s `init_theme()` and `cfsndserv.c`'s `cf_snd_init()` build their
+paths with `g_build_filename(CF_DATADIR_RT, ...)` / `g_build_filename(cf_datadir_abs, ...)`
+respectively. The Linux `#else` branches (compile-time string-literal
+concatenation) are unchanged.
+
+### `keys.c` - Quartz GDK has no `<gdk/gdkx.h>`
+
+`<gdk/gdkx.h>` was included unconditionally for the `NoSymbol` macro. When
+GTK3 is built with the `+quartz` MacPorts variant (no X11 support), this
+header does not exist. Changed to:
+
+```c
+#if defined(GDK_WINDOWING_X11)
+#include <gdk/gdkx.h>
+#elif defined(_WIN32)
+#include <gdk/gdkwin32.h>
+#define NoSymbol 0L
+#else
+#define NoSymbol 0L
+#endif
+```
+
+`GDK_WINDOWING_X11` is only defined by GDK's headers when GTK was built with
+X11 support, so this also works correctly for an `+x11`-variant macOS build.
+
+### Duplicate GObject type system via GIO modules (macOS packaging)
+
+GIO `dlopen`s every module in a default modules directory at startup
+(falling back to the MacPorts `/opt/local/lib/gio/modules` if unset), which
+are linked against a separate copy of `libgio`/`libglib` than the ones
+bundled in `Contents/Frameworks`. This produced duplicate
+`GNotificationCenterDelegate` ObjC class warnings and
+`GDK_IS_PIXBUF()` assertion failures. Fixed by shipping an empty
+`Contents/Resources/lib/gio/modules` directory and setting `GIO_MODULE_DIR`
+in the app's launcher script.
+
+---
+
 ## Bug Fixes
 
 ### Spurious "Unable to find match for faceset" on First Launch (`common/image.c`)
