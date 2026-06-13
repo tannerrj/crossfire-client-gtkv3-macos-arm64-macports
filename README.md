@@ -1,4 +1,4 @@
-# Crossfire Client - GTK3 Windows Port
+# Crossfire Client - GTK3 macOS Port (MacPorts/Quartz)
 
 Crossfire is a free, open-source, cooperative multi-player RPG and adventure
 game. Since its initial release, Crossfire has grown to encompass over 150
@@ -22,21 +22,24 @@ originates from SourceForge at:
 The fork point is commit
 `4285a62cd3de64190957144d505f636dcd3d6926` - the tip of the upstream `gtk3`
 branch at the time this work began. All commits beyond that point are original
-to this repository.
+to this repository, including a prior Windows-focused branch
+(`windows-client-gtkv3-experiment-sf`) from which this macOS-focused repo was
+split.
 
-The goal of this fork is a fully working, self-contained Windows installer
-built from the GTK3 port, while keeping all changes non-breaking on Linux and
-macOS.
+The goal of this repository is a fully working, self-contained macOS
+`Crossfire.app`/`.dmg` built from the GTK3 port using MacPorts' `+quartz`
+variant (no XQuartz/X11 dependency), while keeping all changes non-breaking on
+Linux and Windows.
 
 All new code in this repository was developed with the assistance of
 **Claude Sonnet 4.6** (Anthropic).
 
 ### Why the long name?
 
-The code repo name is `windows-client-gtkv3-experiment-sf`
+The code repo name is `macos-client-gtkv3-macports`
 
-To show what the code is looking to build, the frame work version, that this is all an experiment,
-and the origin of the code base from SourceForge.
+To show what the code is looking to build (a macOS client), the GTK version
+it targets, and that it is built against MacPorts.
 
 ---
 
@@ -130,6 +133,13 @@ commit log.
 
 ## What was added
 
+- **macOS app bundle and DMG** - A self-contained `Crossfire.app`, built
+  against MacPorts' `+quartz` GTK3 stack (no XQuartz/X11 dependency) and
+  packaged as a `.dmg` via `macos/build-dmg.sh`. See
+  [BUILDING-MACOS.md](BUILDING-MACOS.md) for the full dependency, build, and
+  packaging workflow, including the runtime data-path and GIO module fixes
+  required to run from a relocated `.app` bundle.
+
 - **Windows application icon** - The Crossfire icon is embedded in the
   compiled `.exe` via a Windows resource file, and the GTK window icon is set
   at runtime from the bundled PNG files. The installer and desktop/Start Menu
@@ -205,7 +215,13 @@ action) to match the documented developer build environment.
 
 ## Building
 
-### Linux / macOS
+### macOS app bundle and DMG
+
+See **[BUILDING-MACOS.md](BUILDING-MACOS.md)** for the MacPorts (Quartz)
+dependency setup and the `macos/build-dmg.sh` packaging workflow that produces
+a self-contained `Crossfire.app` and `.dmg`.
+
+### Linux / generic build
 
 ```bash
 mkdir build && cd build
@@ -217,12 +233,6 @@ cmake --build . --config Release
 
 See **[BUILDING-WINDOWS.md](BUILDING-WINDOWS.md)** for the full Windows build
 and packaging workflow using MSYS2/UCRT64 and NSIS.
-
-### macOS app bundle and DMG
-
-See **[BUILDING-MACOS.md](BUILDING-MACOS.md)** for the MacPorts (Quartz)
-dependency setup and the `macos/build-dmg.sh` packaging workflow that produces
-a self-contained `Crossfire.app` and `.dmg`.
 
 ---
 

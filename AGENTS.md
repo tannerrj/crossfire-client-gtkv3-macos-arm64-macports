@@ -7,10 +7,11 @@ guidelines for AI agents (and human contributors) working on this codebase.
 
 ## Repository overview
 
-This is the **GTK3 port** of the Crossfire client, maintained on the `gtk3`
-branch. The upstream GTK2 client lives on `master`. The goal of this branch is
-a working GTK3 build that can be packaged as a self-contained Windows installer
-while remaining buildable on Linux and macOS.
+This is the **GTK3 port** of the Crossfire client. The upstream GTK2 client
+lives on `master`. The goal of this repository is a working GTK3 build that
+can be packaged as a self-contained macOS `Crossfire.app`/`.dmg` (via
+MacPorts' `+quartz` GTK3 stack), while remaining buildable on Linux and
+packagable as a Windows installer.
 
 ```
 .
@@ -59,20 +60,23 @@ while remaining buildable on Linux and macOS.
 CMake with the Ninja generator. The canonical build sequence is:
 
 ```bash
-cd ~/client/windows-client-gtkv3-experiment-sf
+cd ~/client/macos-client-gtkv3-macports
 mkdir -p build && cd build
 cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build . --config Release
 ```
 
-The output executable is `build/gtk-v2/src/crossfire-client-gtk3.exe` on
-Windows or `build/gtk-v2/src/crossfire-client-gtk3` on Linux/macOS.
+The output executable is `build/gtk-v2/src/crossfire-client-gtk3` on
+Linux/macOS or `build/gtk-v2/src/crossfire-client-gtk3.exe` on Windows.
+
+On macOS, install dependencies via MacPorts using the `+quartz` variant of
+`glib2`/`libepoxy`/`gtk3` - see `BUILDING-MACOS.md` for the full dependency
+list and the `macos/build-dmg.sh` packaging workflow that produces
+`Crossfire.app` and a `.dmg`.
 
 On Windows, build inside the **MSYS2 UCRT64** shell only. Do not use CMD or
-PowerShell for compilation.
-
-See `BUILDING-WINDOWS.md` for the full Windows packaging workflow including
-staging, DLL bundling, and NSIS packaging.
+PowerShell for compilation. See `BUILDING-WINDOWS.md` for the full Windows
+packaging workflow including staging, DLL bundling, and NSIS packaging.
 
 ---
 
