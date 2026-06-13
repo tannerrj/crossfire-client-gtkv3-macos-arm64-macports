@@ -1,3 +1,16 @@
+macos-client-gtkv3 session
+===========================
+2026-06-13
+
+**Repo housekeeping**
+
+- .gitignore: ignore macOS Finder .DS_Store metadata files
+- ChangeLog: merged in the upstream gtk3 branch's "Snapshot gc695fc8"
+  entry (build fixes, doc normalization, NSIS installer rename) and
+  reordered entries so the newest is at the top, chronologically
+
+---
+
 Snapshot gc695fc8
 ==================
 2026-06-08
