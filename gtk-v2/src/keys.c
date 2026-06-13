@@ -22,10 +22,12 @@
 #include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 
-#ifndef WIN32
+#if defined(GDK_WINDOWING_X11)
 #include <gdk/gdkx.h>
-#else
+#elif defined(_WIN32)
 #include <gdk/gdkwin32.h>
+#define NoSymbol 0L                     /**< Special KeySym */
+#else
 #define NoSymbol 0L                     /**< Special KeySym */
 typedef int KeyCode;                    /**< Undefined type */
 #endif

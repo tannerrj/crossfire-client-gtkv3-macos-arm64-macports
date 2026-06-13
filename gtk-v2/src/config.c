@@ -104,8 +104,9 @@ static void apply_theme_css(const char *path) {
  * Load the default CSS theme at startup.
  */
 void init_theme() {
-#ifdef _WIN32
-    /* On Windows, CF_DATADIR is relative; use the runtime absolute path instead. */
+#if defined(_WIN32) || defined(__APPLE__)
+    /* CF_DATADIR is relative (or a runtime variable) here; use the runtime
+     * absolute path instead. */
     gchar *default_theme = g_build_filename(CF_DATADIR_RT, "themes", "standard.css", NULL);
     apply_theme_css(default_theme);
     g_free(default_theme);

@@ -33,16 +33,21 @@ extern GtkWidget *connect_window;
 #define DEFAULT_IMAGE_SIZE      32
 extern int map_image_size, image_size;
 
-#define DEFAULT_UI CF_DATADIR "/ui/gtk-v2.ui"
-
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
 /* Absolute path to the data directory, set at startup from the exe location. */
 extern char cf_datadir_abs[MAX_BUF];
 #define CF_DATADIR_RT cf_datadir_abs
+/* CF_DATADIR_RT is a runtime variable here, so these paths must be built
+ * with g_build_filename() rather than string literal concatenation. */
+extern const char *get_default_ui_path(void);
+extern const char *get_dialog_filename(void);
+#define DEFAULT_UI get_default_ui_path()
+#define DIALOG_FILENAME get_dialog_filename()
 #else
 #define CF_DATADIR_RT CF_DATADIR
+#define DEFAULT_UI CF_DATADIR_RT "/ui/gtk-v2.ui"
+#define DIALOG_FILENAME CF_DATADIR_RT "/ui/dialogs.ui"
 #endif
-#define DIALOG_FILENAME CF_DATADIR "/ui/dialogs.ui"
 
 /** Path to the current UI file. */
 extern char window_xml_file[MAX_BUF];

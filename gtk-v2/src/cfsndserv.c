@@ -18,6 +18,13 @@
 
 #include "client.h"
 
+#if defined(_WIN32) || defined(__APPLE__)
+/* Absolute path to the data directory, set at startup from the exe location
+ * (see main.c). Declared here rather than including main.h, which requires
+ * GTK headers not otherwise needed by this file. */
+extern char cf_datadir_abs[MAX_BUF];
+#endif
+
 #include <SDL.h>
 #include <SDL_mixer.h>
 #include <glib-object.h>
@@ -82,7 +89,16 @@ static int init_audio() {
  */
 int cf_snd_init() {
     /* Set $CF_SOUND_DIR to something reasonable, if not already set. */
+#if defined(_WIN32) || defined(__APPLE__)
+    /* CF_SOUND_DIR is a fixed path baked in at build time; on Windows/macOS
+     * the data directory is only known at runtime. */
+    gchar *sound_dir = g_build_filename(cf_datadir_abs, "sounds", NULL);
+    gboolean set_ok = g_setenv("CF_SOUND_DIR", sound_dir, FALSE);
+    g_free(sound_dir);
+    if (!set_ok) {
+#else
     if (!g_setenv("CF_SOUND_DIR", CF_SOUND_DIR, FALSE)) {
+#endif
         perror("Couldn't set $CF_SOUND_DIR");
         return -1;
     }

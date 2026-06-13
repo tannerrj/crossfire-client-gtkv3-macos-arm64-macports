@@ -28,6 +28,10 @@
 #include <windows.h>
 #endif
 
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+
 #ifdef HAVE_CAPSICUM
 #include <sys/capsicum.h>
 #endif
@@ -108,8 +112,20 @@ char window_xml_file[MAX_BUF];
 GdkRGBA root_color[NUM_COLORS];
 
 GtkBuilder *dialog_xml, *window_xml;
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
 char cf_datadir_abs[MAX_BUF];
+
+const char *get_default_ui_path(void) {
+    static char path[MAX_BUF];
+    snprintf(path, sizeof(path), "%s/ui/gtk-v2.ui", cf_datadir_abs);
+    return path;
+}
+
+const char *get_dialog_filename(void) {
+    static char path[MAX_BUF];
+    snprintf(path, sizeof(path), "%s/ui/dialogs.ui", cf_datadir_abs);
+    return path;
+}
 #endif
 GtkWidget *window_root, *magic_map, *connect_window;
 GtkNotebook *main_notebook;
@@ -594,6 +610,30 @@ int main(int argc, char *argv[]) {
     g_strlcpy(cf_datadir_abs, datadir, sizeof(cf_datadir_abs));
     g_free(datadir);
     g_free(cwd);
+#elif defined(__APPLE__)
+    /* When running from a .app bundle, the data files are installed under
+     * Contents/Resources/share/crossfire-client rather than CF_DATADIR
+     * (which is a fixed path baked in at build time). If the executable is
+     * inside a "Contents/MacOS" directory, derive the Resources path from
+     * its location; otherwise fall back to CF_DATADIR (e.g. when running
+     * the binary directly from the build tree).
+     */
+    char exe_path[MAX_BUF];
+    uint32_t exe_path_size = sizeof(exe_path);
+    g_strlcpy(cf_datadir_abs, CF_DATADIR, sizeof(cf_datadir_abs));
+    if (_NSGetExecutablePath(exe_path, &exe_path_size) == 0) {
+        gchar *real_path = g_canonicalize_filename(exe_path, NULL);
+        gchar *macos_dir = g_path_get_dirname(real_path);
+        gchar *contents_dir = g_path_get_dirname(macos_dir);
+        if (g_str_has_suffix(macos_dir, "Contents/MacOS")) {
+            gchar *datadir = g_build_filename(contents_dir, "Resources", "share", "crossfire-client", NULL);
+            g_strlcpy(cf_datadir_abs, datadir, sizeof(cf_datadir_abs));
+            g_free(datadir);
+        }
+        g_free(contents_dir);
+        g_free(macos_dir);
+        g_free(real_path);
+    }
 #endif
     global_time = g_timer_new();
 #ifdef ENABLE_NLS
