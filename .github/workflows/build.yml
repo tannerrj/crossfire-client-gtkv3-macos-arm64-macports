@@ -125,10 +125,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Cache MacPorts
+        id: cache-macports
+        uses: actions/cache@v4
+        with:
+          path: /opt/local
+          key: macports-2.10.1-14-sonoma-quartz-v1
+
       - name: Install MacPorts
-        uses: melusina-org/action-macports@v1
+        if: steps.cache-macports.outputs.cache-hit != 'true'
+        run: |
+          curl -LO https://github.com/macports/macports-base/releases/download/v2.10.1/MacPorts-2.10.1-14-Sonoma.pkg
+          sudo installer -pkg MacPorts-2.10.1-14-Sonoma.pkg -target /
+
+      - name: Add MacPorts to PATH
+        run: echo "/opt/local/bin:/opt/local/sbin" >> "$GITHUB_PATH"
 
       - name: Install dependencies (+quartz)
+        if: steps.cache-macports.outputs.cache-hit != 'true'
         run: |
           sudo port -N install glib2 +quartz
           sudo port -N install libepoxy +quartz
@@ -137,7 +151,6 @@ jobs:
 
       - name: Configure
         run: |
-          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DLUA=OFF \
@@ -145,14 +158,10 @@ jobs:
             -DMETASERVER2=ON
 
       - name: Build
-        run: |
-          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          cmake --build build --parallel
+        run: cmake --build build --parallel
 
       - name: Package Crossfire.app and .dmg
-        run: |
-          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          macos/build-dmg.sh build
+        run: macos/build-dmg.sh build
 
       - name: Upload .dmg
         uses: actions/upload-artifact@v7
