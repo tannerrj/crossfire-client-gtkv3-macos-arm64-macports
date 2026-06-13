@@ -136,7 +136,7 @@ commit log.
 - **macOS app bundle and DMG** - A self-contained `Crossfire.app`, built
   against MacPorts' `+quartz` GTK3 stack (no XQuartz/X11 dependency) and
   packaged as a `.dmg` via `macos/build-dmg.sh`. See
-  [BUILDING-MACOS.md](BUILDING-MACOS.md) for the full dependency, build, and
+  [BUILDING-MACOS-MACPORTS.md](BUILDING-MACOS-MACPORTS.md) for the full dependency, build, and
   packaging workflow, including the runtime data-path and GIO module fixes
   required to run from a relocated `.app` bundle.
 
@@ -217,7 +217,7 @@ action) to match the documented developer build environment.
 
 ### macOS app bundle and DMG
 
-See **[BUILDING-MACOS.md](BUILDING-MACOS.md)** for the MacPorts (Quartz)
+See **[BUILDING-MACOS-MACPORTS.md](BUILDING-MACOS-MACPORTS.md)** for the MacPorts (Quartz)
 dependency setup and the `macos/build-dmg.sh` packaging workflow that produces
 a self-contained `Crossfire.app` and `.dmg`.
 

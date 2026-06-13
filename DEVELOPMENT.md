@@ -269,7 +269,7 @@ The `CONFIG_FASTTCP` ("Fast TCP") preference was blocked by `#ifndef WIN32` guar
 
 A `macos-client-gtkv3` branch adds a MacPorts-based build (Quartz GTK
 variant, no XQuartz dependency) and a `macos/build-dmg.sh` script that
-packages a self-contained `Crossfire.app`/`.dmg`. See `BUILDING-MACOS.md` for
+packages a self-contained `Crossfire.app`/`.dmg`. See `BUILDING-MACOS-MACPORTS.md` for
 the full workflow.
 
 ### `CF_DATADIR_RT` extended to macOS (`main.h`, `main.c`, `config.c`, `cfsndserv.c`)

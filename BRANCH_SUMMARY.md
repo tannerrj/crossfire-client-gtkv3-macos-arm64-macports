@@ -183,7 +183,7 @@ A self-contained `Crossfire.app`/`.dmg` for macOS, built with MacPorts:
 - **`macos/Info.plist.in`** (new) - bundle identifier, version, and icon
   metadata for `Crossfire.app`.
 
-Full details in `BUILDING-MACOS.md`.
+Full details in `BUILDING-MACOS-MACPORTS.md`.
 
 ---
 

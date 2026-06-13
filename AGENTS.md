@@ -49,7 +49,7 @@ packagable as a Windows installer.
 +-- macos/                   macOS .app/.dmg packaging (build-dmg.sh, Info.plist.in)
 +-- CMakeLists.txt           Root cmake
 +-- BUILDING-WINDOWS.md      Windows installer build guide
-+-- BUILDING-MACOS.md        macOS MacPorts/Quartz build and packaging guide
++-- BUILDING-MACOS-MACPORTS.md        macOS MacPorts/Quartz build and packaging guide
 `-- AGENTS.md                This file
 ```
 
@@ -70,7 +70,7 @@ The output executable is `build/gtk-v2/src/crossfire-client-gtk3` on
 Linux/macOS or `build/gtk-v2/src/crossfire-client-gtk3.exe` on Windows.
 
 On macOS, install dependencies via MacPorts using the `+quartz` variant of
-`glib2`/`libepoxy`/`gtk3` - see `BUILDING-MACOS.md` for the full dependency
+`glib2`/`libepoxy`/`gtk3` - see `BUILDING-MACOS-MACPORTS.md` for the full dependency
 list and the `macos/build-dmg.sh` packaging workflow that produces
 `Crossfire.app` and a `.dmg`.
 
@@ -247,12 +247,12 @@ different directory), delete the relevant lines and restart the client.
 
 ## macOS packaging
 
-See `BUILDING-MACOS.md` for the MacPorts dependency setup (`+quartz` variant
+See `BUILDING-MACOS-MACPORTS.md` for the MacPorts dependency setup (`+quartz` variant
 of `glib2`/`libepoxy`/`gtk3`, avoiding the XQuartz/X11 runtime dependency) and
 the `macos/build-dmg.sh` script that produces `Crossfire.app` and a `.dmg`.
 `#if defined(_WIN32) || defined(__APPLE__)` guards in `main.h`, `main.c`,
 `config.c`, and `cfsndserv.c` cover the macOS runtime-data-path and GTK
-backend differences; see `BUILDING-MACOS.md` for details on each.
+backend differences; see `BUILDING-MACOS-MACPORTS.md` for details on each.
 
 ---
 
