@@ -439,7 +439,7 @@ void config_load() {
     }
 
     if (theme == NULL) {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
         theme = g_build_filename(CF_DATADIR_RT, "themes", "standard.css", NULL);
 #else
         theme = g_strdup(THEME_DEFAULT);
