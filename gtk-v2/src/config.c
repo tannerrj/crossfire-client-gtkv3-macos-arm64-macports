@@ -499,6 +499,10 @@ void config_init(GtkWidget *window_root) {
     gtk_file_filter_add_pattern(ui_filter, "*.ui");
     gtk_file_chooser_set_filter(ui_filechooser, ui_filter);
 
+    GtkFileFilter *theme_filter = gtk_file_filter_new();
+    gtk_file_filter_add_pattern(theme_filter, "*.css");
+    gtk_file_chooser_set_filter(theme_filechooser, theme_filter);
+
     config_button_echo =
         GTK_WIDGET(gtk_builder_get_object(dialog_xml, "config_button_echo"));
     config_button_fasttcp =
@@ -638,15 +642,16 @@ static void setup_config_dialog() {
 #else
     gtk_file_chooser_set_filename(ui_filechooser, window_xml_file);
 #endif
-#ifdef _WIN32
-    /* On Windows the native file dialog ignores set_filename; always navigate
-     * to the themes directory directly so the chooser opens in the right place. */
+    /* Always navigate to the themes directory first, so the chooser shows
+     * only the bundled theme .css files even if set_filename below fails
+     * (Windows ignores set_filename, and a stale/missing theme path would
+     * otherwise leave the chooser in an arbitrary location). */
     {
         gchar *abs_theme_dir = g_build_filename(CF_DATADIR_RT, "themes", NULL);
         gtk_file_chooser_set_current_folder(theme_filechooser, abs_theme_dir);
         g_free(abs_theme_dir);
     }
-#else
+#ifndef _WIN32
     gtk_file_chooser_set_filename(theme_filechooser, theme);
 #endif
 }
